@@ -1,0 +1,27 @@
+name: Build APK
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip project
+        run: |
+          unzip -o dec-18-2026-7-32-20-am.zip -d project
+          ls -R project | head -n 100
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Build APK
+        run: |
+          cd project
+          if [ ! -f gradlew ]; then cd $(find . -name gradlew -printf '%h' -quit); fi
+          chmod +x gradlew
+          ./gradlew assembleDebug --stacktrace
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hyper-makka-apk
+          path: "**/*.apk"
