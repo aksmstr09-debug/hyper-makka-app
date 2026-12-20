@@ -1,3 +1,5 @@
+
+
 name: Build APK
 on:
   push:
@@ -15,12 +17,15 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
       - name: Build APK
         run: |
-          cd project
-          if [ ! -f gradlew ]; then cd $(find . -name gradlew -printf '%h' -quit); fi
-          chmod +x gradlew
-          ./gradlew assembleDebug --stacktrace
+          cd $(dirname $(find project -name "settings.gradle*" | head -n 1))
+          pwd
+          ls -la
+          gradle assembleDebug --stacktrace
       - uses: actions/upload-artifact@v4
         with:
           name: hyper-makka-apk
